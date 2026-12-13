@@ -2,11 +2,11 @@ name: Build All Auto Task Bot APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
-  contents: write   # perlu untuk mengunggah APK ke halaman Releases
+  contents: write
 
 jobs:
   build:
@@ -26,28 +26,27 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > AllAutoTaskBot/local.properties
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Grant execute permission
+        run: chmod +x AllAutoTaskBot/gradlew
 
       - name: Build Debug APK
+        working-directory: AllAutoTaskBot
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AllAutoTaskBot-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: AllAutoTaskBot/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      # APK juga dipasang di halaman Releases ("latest") supaya mudah diunduh langsung dari HP
-      - name: Publish APK to Release (latest)
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      - name: Publish APK to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: All Auto Task Bot (build terbaru)
+          name: All Auto Task Bot
           prerelease: true
-          files: app/build/outputs/apk/debug/*.apk
+          files: AllAutoTaskBot/app/build/outputs/apk/debug/*.apk
